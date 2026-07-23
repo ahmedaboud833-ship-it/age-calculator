@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة العمر الذكية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            direction: rtl;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .logo {
+            font-size: 28px;
+            color: #0f766e;
+            font-weight: bold;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h1 {
+            color: #0f766e;
+            margin-bottom: 25px;
+        }
+        input[type="date"] {
+            padding: 12px 20px;
+            font-size: 18px;
+            border: 2px solid #0f766e;
+            border-radius: 50px;
+            width: 250px;
+            text-align: center;
+            margin-bottom: 15px;
+            outline: none;
+        }
+        button {
+            background: #0f766e;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        button:hover {
+            background: #14b8a6;
+            transform: scale(1.05);
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+        .result-box {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+        .result-box i {
+            font-size: 24px;
+            color: #0f766e;
+            margin-bottom: 8px;
+        }
+        .result-box .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+        .result-box .label {
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 5px;
+        }
+        .info-box {
+            background: #e6f7f5;
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            color: #0f766e;
+            font-weight: 500;
+        }
+        .section-title {
+            text-align: right;
+            color: #0f766e;
+            margin-top: 30px;
+            font-size: 22px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-brain"></i> حاسبة العمر الذكية
+            </div>
+        </div>
+
+        <div class="card">
+            <h1>✨ احسب عمرك بدقة في ثوانٍ</h1>
+            <input type="date" id="birthDate" />
+            <br>
+            <button onclick="calculateAge()">
+                <i class="fas fa-calculator"></i> احسب العمر
+            </button>
+
+            <div id="resultsContainer" style="display:none;">
+                <div class="results" id="resultsGrid"></div>
+                <div class="info-box" id="extraInfo"></div>
+            </div>
+        </div>
+
+        <div id="statsCard" class="card" style="display:none;">
+            <h2 class="section-title">📊 إحصائيات مذهلة</h2>
+            <div class="results" id="statsGrid"></div>
+        </div>
+
+        <div id="compareCard" class="card" style="display:none;">
+            <h2 class="section-title">👥 مقارنات</h2>
+            <div class="results" id="compareGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        function calculateAge() {
+            // الحصول على قيمة التاريخ
+            var dateInput = document.getElementById('birthDate').value;
+            
+            // التحقق من وجود قيمة
+            if (!dateInput) {
+                alert('الرجاء اختيار تاريخ الميلاد أولاً');
+                return;
+            }
+
+            // تحويل النص إلى تاريخ
+            var parts = dateInput.split('-');
+            var birthYear = parseInt(parts[0]);
+            var birthMonth = parseInt(parts[1]) - 1; // الأشهر من 0 إلى 11
+            var birthDay = parseInt(parts[2]);
+
+            var birthDate = new Date(birthYear, birthMonth, birthDay);
+            var today = new Date();
+
+            // التحقق من صحة التاريخ
+            if (birthDate > today) {
+                alert('تاريخ الميلاد لا يمكن أن يكون في المستقبل');
+                return;
+            }
+
+            // حساب الفرق الإجمالي
+            var diffMs = today - birthDate;
+            var totalSeconds = Math.floor(diffMs / 1000);
+            var totalMinutes = Math.floor(totalSeconds / 60);
+            var totalHours = Math.floor(totalMinutes / 60);
+            var totalDays = Math.floor(totalHours / 24);
+            var totalWeeks = Math.floor(totalDays / 7);
+
+            // حساب العمر بالسنوات والشهور والأيام
+            var years = today.getFullYear() - birthDate.getFullYear();
+            var months = today.getMonth() - birthDate.getMonth();
+            var days = today.getDate() - birthDate.getDate();
+
+            if (days < 0) {
+                months--;
+                var lastMonthDays = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+                days += lastMonthDays;
+            }
+
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            var totalMonths = years * 12 + months;
+
+            // عيد الميلاد القادم
+            var nextBirthday = new Date(today.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+            if (nextBirthday <= today) {
+                nextBirthday.setFullYear(today.getFullYear() + 1);
+            }
+            var daysToBirthday = Math.ceil((nextBirthday - today) / (1000 * 60 * 60 * 24));
+
+            // يوم الميلاد
+            var weekDays = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            var bornDay = weekDays[birthDate.getDay()];
+
+            // البرج الفلكي
+            var zodiacSigns = [
+                { name: 'الجدي', start: [1, 1], end: [1, 19] },
+                { name: 'الدلو', start: [1, 20], end: [2, 18] },
+                { name: 'الحوت', start: [2, 19], end: [3, 20] },
+                { name: 'الحمل', start: [3, 21], end: [4, 19] },
+                { name: 'الثور', start: [4, 20], end: [5, 20] },
+                { name: 'الجوزاء', start: [5, 21], end: [6, 20] },
+                { name: 'السرطان', start: [6, 21], end: [7, 22] },
+                { name: 'الأسد', start: [7, 23], end: [8, 22] },
+                { name: 'العذراء', start: [8, 23], end: [9, 22] },
+                { name: 'الميزان', start: [9, 23], end: [10, 22] },
+                { name: 'العقرب', start: [10, 23], end: [11, 21] },
+                { name: 'القوس', start: [11, 22], end: [12, 21] },
+                { name: 'الجدي', start: [12, 22], end: [12, 31] }
+            ];
+
+            var zodiac = '';
+            var birthMonthNum = birthDate.getMonth() + 1;
+            var birthDayNum = birthDate.getDate();
+
+            for (var i = 0; i < zodiacSigns.length; i++) {
+                var sign = zodiacSigns[i];
+                if (
+                    (birthMonthNum === sign.start[0] && birthDayNum >= sign.start[1]) ||
+                    (birthMonthNum === sign.end[0] && birthDayNum <= sign.end[1])
+                ) {
+                    zodiac = sign.name;
+                    break;
+                }
+            }
+
+            // المرحلة العمرية
+            var lifeStage = '';
+            if (years < 13) lifeStage = 'طفل 👶';
+            else if (years < 20) lifeStage = 'مراهق 🧑';
+            else if (years < 35) lifeStage = 'شاب 🧔';
+            else lifeStage = 'بالغ 👨‍💼';
+
+            // عرض النتائج
+            document.getElementById('resultsGrid').innerHTML = 
+                '<div class="result-box"><i class="fas fa-calendar-alt"></i><div class="value">' + years + '</div><div class="label">سنة</div></div>' +
+                '<div class="result-box"><i class="fas fa-calendar-check"></i><div class="value">' + totalMonths.toLocaleString() + '</div><div class="label">شهر</div></div>' +
+                '<div class="result-box"><i class="fas fa-sun"></i><div class="value">' + totalDays.toLocaleString() + '</div><div class="label">يوم</div></div>' +
+                '<div class="result-box"><i class="fas fa-clock"></i><div class="value">' + totalHours.toLocaleString() + '</div><div class="label">ساعة</div></div>' +
+                '<div class="result-box"><i class="fas fa-stopwatch"></i><div class="value">' + totalMinutes.toLocaleString() + '</div><div class="label">دقيقة</div></div>' +
+                '<div class="result-box"><i class="fas fa-hourglass-half"></i><div class="value">' + totalSeconds.toLocaleString() + '</div><div class="label">ثانية</div></div>';
+
+            document.getElementById('extraInfo').innerHTML = 
+                '<span>🎂 عيد الميلاد القادم بعد: ' + daysToBirthday + ' يوم</span>' +
+                '<span>📅 ولدت يوم: ' + bornDay + '</span>' +
+                '<span>⭐ برجك: ' + zodiac + '</span>' +
+                '<span>👤 المرحلة: ' + lifeStage + '</span>';
+
+            // الإحصائيات
+            document.getElementById('statsGrid').innerHTML = 
+                '<div class="result-box"><i class="fas fa-sun"></i><div class="value">' + totalDays.toLocaleString() + '</div><div class="label">شروق شمس</div></div>' +
+                '<div class="result-box"><i class="fas fa-globe"></i><div class="value">' + years + '</div><div class="label">دورة حول الشمس</div></div>' +
+                '<div class="result-box"><i class="fas fa-calendar-week"></i><div class="value">' + totalWeeks.toLocaleString() + '</div><div class="label">أسبوع عشته</div></div>' +
+                '<div class="result-box"><i class="fas fa-tree"></i><div class="value">' + years + '</div><div class="label">رأس سنة</div></div>' +
+                '<div class="result-box"><i class="fas fa-moon"></i><div class="value">' + totalMonths.toLocaleString() + '</div><div class="label">شهر كامل</div></div>';
+
+            // المقارنات
+            document.getElementById('compareGrid').innerHTML = 
+                '<div class="result-box"><i class="fas fa-chart-line"></i><div>' + (years > 35 ? 'أكبر من متوسط الأعمار (35)' : 'أصغر من متوسط الأعمار (35)') + '</div></div>' +
+                '<div class="result-box"><i class="fas fa-user-friends"></i><div>مشاهير ولدوا في نفس يومك</div></div>';
+
+            // إظهار الأقسام
+            document.getElementById('resultsContainer').style.display = 'block';
+            document.getElementById('statsCard').style.display = 'block';
+            document.getElementById('compareCard').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
